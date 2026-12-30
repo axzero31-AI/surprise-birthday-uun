@@ -1,0 +1,43 @@
+export function fireConfetti(canvas, durationMs = 2200, palette) {
+  if (!canvas) return;
+
+  const context = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = palette ?? ['#f43f5e', '#fb7185', '#f59e0b', '#fbbf24', '#ec4899', '#a855f7', '#ffffff'];
+  const particles = Array.from({ length: 130 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * -canvas.height * 0.4,
+    size: Math.random() * 6 + 4,
+    speed: Math.random() * 4 + 2,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    tiltAngle: 0,
+    tiltSpeed: Math.random() * 0.08 + 0.04,
+    horizontalSpeed: Math.random() * 3 - 1.5,
+  }));
+
+  const end = Date.now() + durationMs;
+  const draw = () => {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((particle) => {
+      particle.tiltAngle += particle.tiltSpeed;
+      particle.y += particle.speed;
+      particle.x += Math.sin(particle.tiltAngle) * 1.2 + particle.horizontalSpeed;
+      context.beginPath();
+      context.fillStyle = particle.color;
+      context.save();
+      context.translate(particle.x, particle.y);
+      context.rotate(particle.tiltAngle);
+      context.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size * 1.6);
+      context.restore();
+    });
+
+    if (Date.now() < end || particles.some((particle) => particle.y < canvas.height)) {
+      requestAnimationFrame(draw);
+    } else {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  };
+  draw();
+}
