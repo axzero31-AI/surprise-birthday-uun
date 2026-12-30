@@ -7,8 +7,8 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
   if (!context) return;
 
   const isMobile = window.matchMedia('(max-width: 640px), (pointer: coarse)').matches;
-  const quality = isMobile ? .55 : 1;
-  const particleScale = Math.max(.25, intensity * quality);
+  const particleScale = isMobile ? Math.max(.2, intensity * .36) : intensity;
+  const animationDuration = isMobile ? Math.min(durationMs, 2100) : durationMs;
   const resize = () => {
     const pixelRatio = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = window.innerWidth * pixelRatio;
@@ -27,13 +27,26 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
     { at: 3780, x: .18, y: .27 },
     { at: 4380, x: .82, y: .39 },
   ];
-  const bursts = isMobile ? fullBursts.slice(0, 6) : fullBursts;
+  const bursts = isMobile
+    ? [
+        { at: 0, x: .24, y: .34 },
+        { at: 440, x: .76, y: .27 },
+        { at: 980, x: .50, y: .23 },
+        { at: 1520, x: .32, y: .40 },
+      ]
+    : fullBursts;
   const particles = [];
   const flashes = [];
   const startedAt = performance.now();
   let nextBurst = 0;
+  let lastMobileFrame = 0;
 
   const frame = (now) => {
+    if (isMobile && now - lastMobileFrame < 33) {
+      canvas._birthdayAnimationFrame = requestAnimationFrame(frame);
+      return;
+    }
+    lastMobileFrame = now;
     const elapsed = now - startedAt;
     const width = window.innerWidth;
     const height = window.innerHeight;
@@ -45,7 +58,9 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
       const centerY = height * burst.y;
       const color = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
       flashes.push({ x: centerX, y: centerY, color, life: 1 });
-      const count = Math.round((46 + Math.floor(Math.random() * 18)) * particleScale);
+      const count = isMobile
+        ? Math.round((24 + Math.floor(Math.random() * 7)) * particleScale)
+        : Math.round((46 + Math.floor(Math.random() * 18)) * particleScale);
       for (let index = 0; index < count; index += 1) {
         const angle = (Math.PI * 2 * index) / count + (Math.random() - .5) * .12;
         const speed = (1.7 + Math.random() * 3.4) * Math.sqrt(particleScale);
@@ -58,7 +73,7 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
           vy: Math.sin(angle) * speed,
           gravity: .025 + Math.random() * .02,
           life: .85 + Math.random() * .35,
-          decay: .008 + Math.random() * .008,
+          decay: isMobile ? .024 + Math.random() * .012 : .008 + Math.random() * .008,
           radius: (1.3 + Math.random() * 1.5) * Math.sqrt(particleScale),
           color,
         });
@@ -67,13 +82,17 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
 
     for (let index = flashes.length - 1; index >= 0; index -= 1) {
       const flash = flashes[index];
-      const radius = 12 + (1 - flash.life) * 70;
-      const glow = context.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, radius);
-      glow.addColorStop(0, '#ffffff');
-      glow.addColorStop(.18, flash.color);
-      glow.addColorStop(1, 'rgba(255,255,255,0)');
+      const radius = 12 + (1 - flash.life) * (isMobile ? 44 : 70);
       context.globalAlpha = flash.life * .58;
-      context.fillStyle = glow;
+      if (isMobile) {
+        context.fillStyle = flash.color;
+      } else {
+        const glow = context.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, radius);
+        glow.addColorStop(0, '#ffffff');
+        glow.addColorStop(.18, flash.color);
+        glow.addColorStop(1, 'rgba(255,255,255,0)');
+        context.fillStyle = glow;
+      }
       context.beginPath();
       context.arc(flash.x, flash.y, radius, 0, Math.PI * 2);
       context.fill();
@@ -97,15 +116,17 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
       }
 
       context.globalAlpha = Math.min(1, particle.life * 1.5);
-      context.strokeStyle = particle.color;
       context.fillStyle = particle.color;
-      context.lineWidth = particle.radius;
-      context.shadowColor = particle.color;
-      context.shadowBlur = (isMobile ? 3 : 8) * particle.life;
-      context.beginPath();
-      context.moveTo(particle.previousX, particle.previousY);
-      context.lineTo(particle.x, particle.y);
-      context.stroke();
+      if (!isMobile) {
+        context.strokeStyle = particle.color;
+        context.lineWidth = particle.radius;
+        context.shadowColor = particle.color;
+        context.shadowBlur = 8 * particle.life;
+        context.beginPath();
+        context.moveTo(particle.previousX, particle.previousY);
+        context.lineTo(particle.x, particle.y);
+        context.stroke();
+      }
       context.beginPath();
       context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
       context.fill();
@@ -113,7 +134,7 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
 
     context.globalAlpha = 1;
     context.shadowBlur = 0;
-    if (elapsed < durationMs || particles.length > 0 || flashes.length > 0) canvas._birthdayAnimationFrame = requestAnimationFrame(frame);
+    if (elapsed < animationDuration || particles.length > 0 || flashes.length > 0) canvas._birthdayAnimationFrame = requestAnimationFrame(frame);
     else {
       context.clearRect(0, 0, width, height);
       canvas._birthdayAnimationFrame = null;
