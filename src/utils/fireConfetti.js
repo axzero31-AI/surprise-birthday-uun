@@ -1,12 +1,15 @@
 export function fireConfetti(canvas, durationMs = 2200, palette) {
   if (!canvas) return;
 
+  if (canvas._birthdayAnimationFrame) cancelAnimationFrame(canvas._birthdayAnimationFrame);
   const context = canvas.getContext('2d');
+  if (!context) return;
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
+  const isMobile = window.matchMedia('(max-width: 640px), (pointer: coarse)').matches;
   const colors = palette ?? ['#f43f5e', '#fb7185', '#f59e0b', '#fbbf24', '#ec4899', '#a855f7', '#ffffff'];
-  const particles = Array.from({ length: 130 }, () => ({
+  const particles = Array.from({ length: isMobile ? 64 : 130 }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * -canvas.height * 0.4,
     size: Math.random() * 6 + 4,
@@ -34,9 +37,10 @@ export function fireConfetti(canvas, durationMs = 2200, palette) {
     });
 
     if (Date.now() < end || particles.some((particle) => particle.y < canvas.height)) {
-      requestAnimationFrame(draw);
+      canvas._birthdayAnimationFrame = requestAnimationFrame(draw);
     } else {
       context.clearRect(0, 0, canvas.width, canvas.height);
+      canvas._birthdayAnimationFrame = null;
     }
   };
   draw();

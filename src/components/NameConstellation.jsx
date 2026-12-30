@@ -1,7 +1,9 @@
 import { DoorOpen, KeyRound, Sparkles } from 'lucide-react';
 import { useState } from 'react';
+import useMusicLevel from '../hooks/useMusicLevel.js';
 
-export default function NameConstellation({ musicLevel = 0 }) {
+export default function NameConstellation({ musicRef, musicOn }) {
+  const musicLevel = useMusicLevel(musicRef, musicOn);
   const [secretOpen, setSecretOpen] = useState(false);
   return (
     <section className="name-constellation mx-auto mt-5 w-full max-w-xl rounded-3xl border border-amber-200/20 bg-gradient-to-br from-[#160d27]/90 via-[#26133a]/85 to-[#321747]/80 px-4 py-5 text-center sm:px-8 sm:py-7" style={{ '--music-glow': `${6 + musicLevel * 30}px` }} aria-labelledby="name-constellation-title">

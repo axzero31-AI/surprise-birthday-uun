@@ -1,6 +1,8 @@
 import { Heart, Moon, Sun, Volume2, VolumeX } from 'lucide-react';
+import useMusicLevel from '../hooks/useMusicLevel.js';
 
-export default function MusicControl({ partnerName, musicOn, musicLevel = 0, nightMode = false, onToggle, onToggleNight }) {
+export default function MusicControl({ partnerName, musicOn, musicRef, nightMode = false, onToggle, onToggleNight }) {
+  const musicLevel = useMusicLevel(musicRef, musicOn);
   return (
     <>
       <div className="glass-card rounded-full px-4 py-1.5 flex items-center gap-2 shadow-sm">

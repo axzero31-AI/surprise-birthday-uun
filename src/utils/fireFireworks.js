@@ -2,17 +2,22 @@ const FIREWORK_COLORS = ['#fde68a', '#fbbf24', '#fb7185', '#f472b6', '#c084fc', 
 
 export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
   if (!canvas) return;
+  if (canvas._birthdayAnimationFrame) cancelAnimationFrame(canvas._birthdayAnimationFrame);
   const context = canvas.getContext('2d');
   if (!context) return;
 
+  const isMobile = window.matchMedia('(max-width: 640px), (pointer: coarse)').matches;
+  const quality = isMobile ? .55 : 1;
+  const particleScale = Math.max(.25, intensity * quality);
   const resize = () => {
-    canvas.width = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
-    canvas.height = window.innerHeight * Math.min(window.devicePixelRatio || 1, 2);
-    context.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
+    const pixelRatio = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = window.innerWidth * pixelRatio;
+    canvas.height = window.innerHeight * pixelRatio;
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   };
   resize();
 
-  const bursts = [
+  const fullBursts = [
     { at: 0, x: .20, y: .34 },
     { at: 380, x: .76, y: .27 },
     { at: 920, x: .50, y: .23 },
@@ -22,6 +27,7 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
     { at: 3780, x: .18, y: .27 },
     { at: 4380, x: .82, y: .39 },
   ];
+  const bursts = isMobile ? fullBursts.slice(0, 6) : fullBursts;
   const particles = [];
   const flashes = [];
   const startedAt = performance.now();
@@ -39,10 +45,10 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
       const centerY = height * burst.y;
       const color = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
       flashes.push({ x: centerX, y: centerY, color, life: 1 });
-      const count = Math.round((46 + Math.floor(Math.random() * 18)) * intensity);
+      const count = Math.round((46 + Math.floor(Math.random() * 18)) * particleScale);
       for (let index = 0; index < count; index += 1) {
         const angle = (Math.PI * 2 * index) / count + (Math.random() - .5) * .12;
-        const speed = (1.7 + Math.random() * 3.4) * Math.sqrt(intensity);
+        const speed = (1.7 + Math.random() * 3.4) * Math.sqrt(particleScale);
         particles.push({
           x: centerX,
           y: centerY,
@@ -53,7 +59,7 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
           gravity: .025 + Math.random() * .02,
           life: .85 + Math.random() * .35,
           decay: .008 + Math.random() * .008,
-          radius: (1.3 + Math.random() * 1.5) * Math.sqrt(intensity),
+          radius: (1.3 + Math.random() * 1.5) * Math.sqrt(particleScale),
           color,
         });
       }
@@ -95,7 +101,7 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
       context.fillStyle = particle.color;
       context.lineWidth = particle.radius;
       context.shadowColor = particle.color;
-      context.shadowBlur = 8 * particle.life;
+      context.shadowBlur = (isMobile ? 3 : 8) * particle.life;
       context.beginPath();
       context.moveTo(particle.previousX, particle.previousY);
       context.lineTo(particle.x, particle.y);
@@ -107,9 +113,12 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
 
     context.globalAlpha = 1;
     context.shadowBlur = 0;
-    if (elapsed < durationMs || particles.length > 0 || flashes.length > 0) requestAnimationFrame(frame);
-    else context.clearRect(0, 0, width, height);
+    if (elapsed < durationMs || particles.length > 0 || flashes.length > 0) canvas._birthdayAnimationFrame = requestAnimationFrame(frame);
+    else {
+      context.clearRect(0, 0, width, height);
+      canvas._birthdayAnimationFrame = null;
+    }
   };
 
-  requestAnimationFrame(frame);
+  canvas._birthdayAnimationFrame = requestAnimationFrame(frame);
 }

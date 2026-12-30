@@ -78,7 +78,7 @@ function saveBirthdayCard(partnerName, wish) {
   link.click();
 }
 
-export default function FinalSurprise({ partnerName, wish, polaroids, futureLetter, wishSaved, flowersOpened, messagesOpened, isOpened, musicLevel = 0, onVoiceStart, onVoiceEnd, onPlayFilm, onPlayUniverse, onOpen }) {
+export default function FinalSurprise({ partnerName, wish, polaroids, futureLetter, wishSaved, flowersOpened, messagesOpened, isOpened, musicOn, musicRef, onVoiceStart, onVoiceEnd, onPlayFilm, onPlayUniverse, onOpen }) {
   const steps = [
     { label: 'Tiup lilin dan simpan satu permohonan', done: wishSaved },
     { label: 'Temukan makna di seluruh bunga', done: flowersOpened },
@@ -126,7 +126,7 @@ export default function FinalSurprise({ partnerName, wish, polaroids, futureLett
           <p className="mt-5 text-xs font-bold uppercase tracking-[.3em] text-amber-200">Dari hatiku untukmu</p>
           <h2 className="mt-2 font-display text-4xl font-bold text-white sm:text-5xl">Selamat ulang tahun, {partnerName}!</h2>
           <HeartMemoryCollage wish={wish} polaroids={polaroids} />
-          <NameConstellation musicLevel={musicLevel} />
+          <NameConstellation musicRef={musicRef} musicOn={musicOn} />
           <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-amber-200/20 bg-gradient-to-br from-amber-100/[.08] to-pink-300/[.08] p-5 sm:p-7">
             <Sparkles className="mx-auto mb-3 h-5 w-5 text-amber-200" />
             <p className="font-hand text-2xl leading-relaxed text-pink-50 sm:text-3xl">Semoga semua hal baik yang kamu berikan ke dunia, kembali kepadamu berkali-kali lipat.</p>

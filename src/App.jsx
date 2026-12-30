@@ -36,7 +36,6 @@ export default function App() {
   const [started, setStarted] = useState(false);
   const [countdown, setCountdown] = useState(null);
   const [musicOn, setMusicOn] = useState(false);
-  const [musicLevel, setMusicLevel] = useState(0);
   const [nightMode, setNightMode] = useState(false);
   const [candlesLit, setCandlesLit] = useState(true);
   const [wishMade, setWishMade] = useState(false);
@@ -71,26 +70,20 @@ export default function App() {
 
   useEffect(() => {
     if (!started || !musicOn) {
-      setMusicLevel(0);
       return undefined;
     }
-    let frameId;
-    let lastUpdate = 0;
+    let timerId;
     loopCountRef.current = musicRef.current?.loopCount ?? 0;
-    const sampleMusic = (now) => {
-      if (now - lastUpdate > 55) {
-        lastUpdate = now;
-        const box = musicRef.current;
-        setMusicLevel(box?.getLevel() ?? 0);
-        if (box && box.loopCount > loopCountRef.current) {
-          loopCountRef.current = box.loopCount;
-          fireFireworks(canvasRef.current, 850, 0.3);
-        }
+    const checkPhraseEnd = () => {
+      const box = musicRef.current;
+      if (box && box.loopCount > loopCountRef.current) {
+        loopCountRef.current = box.loopCount;
+        fireFireworks(canvasRef.current, 850, 0.3);
       }
-      frameId = requestAnimationFrame(sampleMusic);
+      timerId = window.setTimeout(checkPhraseEnd, 250);
     };
-    frameId = requestAnimationFrame(sampleMusic);
-    return () => cancelAnimationFrame(frameId);
+    checkPhraseEnd();
+    return () => window.clearTimeout(timerId);
   }, [musicOn, started]);
 
   useEffect(() => {
@@ -252,7 +245,7 @@ export default function App() {
             <MusicControl
               partnerName={config.partnerName}
               musicOn={musicOn}
-              musicLevel={musicLevel}
+              musicRef={musicRef}
               nightMode={nightMode}
               onToggleNight={() => setNightMode((value) => !value)}
               onToggle={toggleMusic}
@@ -276,7 +269,8 @@ export default function App() {
                     wishMade={wishMade}
                     blowing={blowing}
                     wish={wish}
-                    musicLevel={musicLevel}
+                    musicRef={musicRef}
+                    musicOn={musicOn}
                     onBlowCandles={handleBlowCandles}
                     onSaveWish={handleSaveWish}
                     onRelight={handleRelight}
@@ -314,7 +308,8 @@ export default function App() {
                   flowersOpened={allFlowersOpened}
                   messagesOpened={allMessagesOpened}
                   isOpened={finaleOpened}
-                  musicLevel={musicLevel}
+                  musicRef={musicRef}
+                  musicOn={musicOn}
                   onVoiceStart={duckMusic}
                   onVoiceEnd={restoreMusic}
                   onPlayFilm={() => setFilmPlaying(true)}

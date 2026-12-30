@@ -1,9 +1,11 @@
 import { Heart, RotateCcw, Send, Sparkles, Star, X } from 'lucide-react';
 import { useState } from 'react';
 import BlowMicControl from './BlowMicControl.jsx';
+import useMusicLevel from '../hooks/useMusicLevel.js';
 
-export default function BirthdayCake({ candlesLit, wishMade, blowing, wish, musicLevel = 0, onBlowCandles, onSaveWish, onRelight }) {
+export default function BirthdayCake({ candlesLit, wishMade, blowing, wish, musicOn, musicRef, onBlowCandles, onSaveWish, onRelight }) {
   const [wishText, setWishText] = useState('');
+  const musicLevel = useMusicLevel(musicRef, musicOn);
   return (
     <section className="glass-card rounded-3xl p-8 sm:p-12 text-center shadow-xl shadow-purple-950/30 relative overflow-hidden">
       <div className="absolute -top-10 -right-10 h-32 w-32 rounded-full bg-fuchsia-400/20 blur-2xl" />
