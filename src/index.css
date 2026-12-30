@@ -746,11 +746,36 @@
 
 @media (max-width: 640px) and (pointer: coarse) {
   .pointer-glow { display: none; }
-  .space-theme::after { opacity: .22; filter: blur(28px); animation: none; }
+  .space-theme::after { opacity: .16; filter: none; animation: none; }
   .space-theme.cinematic-night::after,
   .space-theme.future-sky-dimmed::after { opacity: .12; }
-  .glass-card { backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+  .glass-card { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .space-theme main > section { animation: mobile-section-arrive 420ms cubic-bezier(.2,.75,.25,1) both; }
+  .slide-page-next { animation: mobile-slide-right 420ms cubic-bezier(.2,.76,.22,1) both; }
+  .slide-page-previous { animation: mobile-slide-left 420ms cubic-bezier(.2,.76,.22,1) both; }
+  .wish-backdrop { animation: mobile-fade-in 260ms ease-out both; }
+  .wish-dialog { animation: mobile-dialog-arrive 360ms cubic-bezier(.18,.76,.22,1) both; }
+  .memory-film-overlay,
+  .universe-overlay { animation: mobile-fade-in 320ms ease-out both; }
   .memory-film-overlay,
   .memory-film-shell { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .universe-nebula { opacity: .28; filter: blur(30px); animation-duration: 14s; }
+  .universe-nebula { display: none; }
+}
+
+@keyframes mobile-section-arrive {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes mobile-slide-right {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes mobile-slide-left {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes mobile-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mobile-dialog-arrive {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }

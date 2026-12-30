@@ -40,12 +40,15 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
   const startedAt = performance.now();
   let nextBurst = 0;
   let lastMobileFrame = 0;
+  let lastFrameTime = startedAt;
 
   const frame = (now) => {
     if (isMobile && now - lastMobileFrame < 33) {
       canvas._birthdayAnimationFrame = requestAnimationFrame(frame);
       return;
     }
+    const frameScale = isMobile ? Math.min(2.2, Math.max(.5, (now - lastFrameTime) / 16.67)) : 1;
+    lastFrameTime = now;
     lastMobileFrame = now;
     const elapsed = now - startedAt;
     const width = window.innerWidth;
@@ -96,7 +99,7 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
       context.beginPath();
       context.arc(flash.x, flash.y, radius, 0, Math.PI * 2);
       context.fill();
-      flash.life -= .065;
+      flash.life -= .065 * frameScale;
       if (flash.life <= 0) flashes.splice(index, 1);
     }
 
@@ -104,11 +107,11 @@ export function fireFireworks(canvas, durationMs = 5200, intensity = 1) {
       const particle = particles[index];
       particle.previousX = particle.x;
       particle.previousY = particle.y;
-      particle.x += particle.vx;
-      particle.y += particle.vy;
-      particle.vx *= .986;
-      particle.vy = particle.vy * .986 + particle.gravity;
-      particle.life -= particle.decay;
+      particle.x += particle.vx * frameScale;
+      particle.y += particle.vy * frameScale;
+      particle.vx *= Math.pow(.986, frameScale);
+      particle.vy = particle.vy * Math.pow(.986, frameScale) + particle.gravity * frameScale;
+      particle.life -= particle.decay * frameScale;
 
       if (particle.life <= 0) {
         particles.splice(index, 1);
